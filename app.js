@@ -4,6 +4,8 @@ let S=null;
 const view={open:{},tab:'all',q:'',sel:null,tip:''};
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(window.SEAT_CONFIG.url,window.SEAT_CONFIG.anonKey);
+const TABLE='seating_config';
 function parseTables(str,max){
   const out=[],errs=[];
   String(str||'').split(/[,\s]+/).filter(Boolean).forEach(p=>{
@@ -134,8 +136,26 @@ function renderGuest(){
     app.querySelector('#tip').textContent=view.tip});
 }
 
-fetch('data.json',{cache:'no-cache'})
-  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-  .then(d=>{S=normLayout(d);renderGuest()})
-  .catch(()=>{app.innerHTML='<div class="wrap"><p class="empty">โหลดผังโต๊ะไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p></div>'});
+function emptyState(){return {event:{couple:'',bride:'',groom:'',date:'',venue:'',time:''},layout:{left:[],right:[]},groups:[]}}
+async function loadAndWatch(){
+  const {data,error}=await sb.from(TABLE).select('data').eq('id',1).maybeSingle();
+  if(error) throw error;
+  S=normLayout(data&&data.data?data.data:emptyState());
+  renderGuest();
+  // admin saves push straight to every open guest page
+  sb.channel('seating-live').on('postgres_changes',{event:'*',schema:'public',table:TABLE},p=>{
+    if(p.new&&p.new.data){S=normLayout(p.new.data);renderGuest()}
+  }).subscribe();
+}
+loadAndWatch().catch(()=>{app.innerHTML='<div class="wrap"><p class="empty">โหลดผังโต๊ะไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p></div>'});
+/* ปุ่มเข้าหน้าจัดการ: แสดงเฉพาะเมื่อเจ้าของล็อกอินอยู่ในเบราว์เซอร์นั้น (แขกจะไม่เห็น) */
+(async()=>{try{
+  const {data}=await sb.auth.getSession();
+  if(!data||!data.session)return;
+  const a=document.createElement('a');
+  a.href='admin.html';a.textContent='จัดการผังโต๊ะ';
+  a.style.cssText='position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;background:#41474d;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;text-decoration:none;font-family:inherit';
+  document.body.appendChild(a);
+}catch(e){}})();
 })();
+
