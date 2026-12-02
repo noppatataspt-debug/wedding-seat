@@ -148,10 +148,8 @@ async function loadAndWatch(){
   }).subscribe();
 }
 loadAndWatch().catch(()=>{app.innerHTML='<div class="wrap"><p class="empty">โหลดผังโต๊ะไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p></div>'});
-/* ปุ่มเข้าหน้าจัดการ: แสดงเฉพาะเมื่อเจ้าของล็อกอินอยู่ในเบราว์เซอร์นั้น (แขกจะไม่เห็น) */
+/* ปุ่มเข้าหน้าจัดการ: ลิงก์ไปหน้า admin.html ซึ่งต้องล็อกอินด้วยบัญชีเจ้าของก่อนจึงแก้ไขได้ */
 (async()=>{try{
-  const {data}=await sb.auth.getSession();
-  if(!data||!data.session)return;
   const a=document.createElement('a');
   a.href='admin.html';a.textContent='จัดการผังโต๊ะ';
   a.style.cssText='position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;background:#41474d;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;text-decoration:none;font-family:inherit';
