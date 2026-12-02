@@ -204,36 +204,49 @@ async function loadState(){
   if(!d.guestUrl){try{d.guestUrl=new URL('index.html',location.href).href}catch(e){d.guestUrl=''}}
   return d;
 }
+let pinCode=null;
+async function callSave(payload){
+  const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(r.status===403) throw Object.assign(new Error('pin'),{code:'pin'});
+  if(!r.ok) throw new Error('save '+r.status);
+  return true;
+}
 async function save(){
   const d=normLayout(view.draft);
   d.groups=d.groups.filter(g=>g.name.trim()||g.tables.trim()).map(g=>{const o={name:g.name.trim(),side:g.side,tables:g.tables.trim()};const c=(g.cat||'').trim();if(c)o.cat=c;return o});
+  if(!pinCode){pinCode=(window.prompt('ใส่รหัสผู้จัดงานเพื่อบันทึก')||'').trim();if(!pinCode){view.status='ยังไม่ได้ใส่รหัส';renderAdmin();return}}
   view.saving=true;view.status='';renderAdmin();
-  const {error}=await sb.from(TABLE).upsert({id:1,data:d,updated_at:new Date().toISOString()});
+  try{
+    await callSave({pin:pinCode,data:d});
+    S=JSON.parse(JSON.stringify(d));view.draft=JSON.parse(JSON.stringify(d));view.status='บันทึกแล้ว หน้าแขกจะอัปเดต';
+  }catch(e){
+    if(e.code==='pin'){pinCode=null;view.status='รหัสไม่ถูกต้อง กดบันทึกอีกครั้งเพื่อใส่รหัสใหม่'}
+    else view.status='บันทึกไม่สำเร็จ: '+e.message;
+  }
   view.saving=false;
-  if(error){view.status='บันทึกไม่สำเร็จ: '+error.message}
-  else{S=JSON.parse(JSON.stringify(d));view.draft=JSON.parse(JSON.stringify(d));view.status='บันทึกแล้ว หน้าแขกจะอัปเดตให้อัตโนมัติ'}
   renderAdmin();
 }
 const origRender=renderAdmin;
 renderAdmin=function(){
   origRender();
   const w=app.querySelector('.wrap');
-  if(w&&!app.querySelector('#logout')){w.insertAdjacentHTML('beforeend','<button class="btn ghost small" id="logout" style="align-self:center">ออกจากระบบ</button>');
-    app.querySelector('#logout').onclick=async()=>{await sb.auth.signOut();showLogin()}}
+  if(w&&!app.querySelector('#logout')){w.insertAdjacentHTML('beforeend','<button class="btn ghost small" id="logout" style="align-self:center">ล็อกหน้า</button>');
+    app.querySelector('#logout').onclick=()=>{pinCode=null;showPin()}}
 };
-function showLogin(){
-  app.innerHTML='<div class="wrap" style="max-width:420px"><section class="card"><h2>เข้าสู่ระบบผู้จัดงาน</h2><p class="hint">ใช้อีเมลและรหัสผ่านที่ตั้งไว้ใน Supabase</p><form id="lf" class="admin" style="gap:10px"><input id="le" type="email" autocomplete="username" placeholder="อีเมล" required class="search" style="margin:0"><input id="lp" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required class="search" style="margin:0"><button class="btn" type="submit">เข้าสู่ระบบ</button><p id="lerr" class="pin-err"></p></form></section></div>';
-  document.getElementById('lf').onsubmit=async e=>{e.preventDefault();
-    const {error}=await sb.auth.signInWithPassword({email:document.getElementById('le').value.trim(),password:document.getElementById('lp').value});
-    if(error){document.getElementById('lerr').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
-    boot()};
+function showPin(){
+  app.innerHTML='<div class="wrap" style="max-width:420px"><section class="card"><h2>จัดการผังโต๊ะ</h2><p class="hint">ใส่รหัสผู้จัดงาน</p><form id="pf" class="admin" style="gap:10px"><input id="pn" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัส" required class="search pin-in" style="margin:0"><button class="btn" type="submit">เข้า</button><p id="perr" class="pin-err"></p></form></section></div>';
+  document.getElementById('pf').onsubmit=async e=>{e.preventDefault();
+    const v=document.getElementById('pn').value.trim();
+    document.getElementById('perr').textContent='';
+    try{
+      await callSave({pin:v,check:true});
+    }catch(err){document.getElementById('perr').textContent=err.code==='pin'?'รหัสไม่ถูกต้อง':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';return}
+    try{
+      pinCode=v;
+      S=await loadState();view.draft=JSON.parse(JSON.stringify(S));view.admin=true;view.status='';renderAdmin();
+    }catch(err){document.getElementById('perr').textContent='โหลดข้อมูลไม่สำเร็จ: '+(err.message||err)}
+  };
 }
-async function boot(){
-  try{
-    const {data:{session}}=await sb.auth.getSession();
-    if(!session) return showLogin();
-    S=await loadState(); view.draft=JSON.parse(JSON.stringify(S)); view.admin=true; view.status=''; renderAdmin();
-  }catch(e){app.innerHTML='<div class="wrap"><p class="empty">โหลดข้อมูลไม่สำเร็จ: '+esc(e.message||e)+'</p></div>'}
-}
+function boot(){showPin()}
 boot();
 })();
