@@ -131,6 +131,8 @@ function renderAdmin(){
       <select data-k="side">${Object.entries(SIDES).map(([k,v])=>`<option value="${k}" ${g.side===k?'selected':''}>${v.label.replace(' (ไม่แสดงให้แขก)','')}</option>`).join('')}</select>
       <button class="x" data-up="${i}" aria-label="เลื่อนขึ้น" ${i===0?'disabled':''}>▲</button>
       <button class="x" data-down="${i}" aria-label="เลื่อนลง" ${i===d.groups.length-1?'disabled':''}>▼</button>
+      <button class="x" data-up="${i}" aria-label="เลื่อนขึ้น" ${i===0?'disabled':''}>▲</button>
+      <button class="x" data-down="${i}" aria-label="เลื่อนลง" ${i===d.groups.length-1?'disabled':''}>▼</button>
       <button class="x" data-del="${i}" aria-label="ลบกลุ่ม">ลบ</button></div>
       ${p.errs.length?`<div class="err">${esc(p.errs.join(' · '))}</div>`:''}
     </div>`}).join('')}</div>
@@ -162,6 +164,8 @@ function renderAdmin(){
       el.onchange=()=>{d.groups[i][el.dataset.k]=el.value;renderAdmin()};
     })});
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{d.groups.splice(+b.dataset.del,1);renderAdmin()});
+  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[d.groups[i-1],d.groups[i]]=[d.groups[i],d.groups[i-1]];renderAdmin()}});
+  app.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>{const i=+b.dataset.down;if(i<d.groups.length-1){[d.groups[i],d.groups[i+1]]=[d.groups[i+1],d.groups[i]];renderAdmin()}});
   // ลำดับในรายการนี้ = ลำดับที่แขกเห็น (หมวดใหญ่จะแสดงตามตำแหน่งของกลุ่มแรกในหมวด)
   app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[d.groups[i-1],d.groups[i]]=[d.groups[i],d.groups[i-1]];renderAdmin()}});
   app.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>{const i=+b.dataset.down;if(i<d.groups.length-1){[d.groups[i],d.groups[i+1]]=[d.groups[i+1],d.groups[i]];renderAdmin()}});

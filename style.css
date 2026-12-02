@@ -95,3 +95,36 @@ button{cursor:pointer}
 .tip{font-size:13px;text-align:center;color:var(--ink);min-height:20px;margin-top:10px}
 .foot{text-align:center;font-size:12px;color:var(--ink-soft)}
 
+/* admin */
+.pin-veil{position:fixed;inset:0;background:rgba(65,71,77,.35);display:grid;place-items:center;padding:16px;z-index:10}
+.pin-card{width:100%;max-width:320px;box-sizing:border-box;text-align:center;background:#fff;display:flex;flex-direction:column;gap:12px}
+.pin-card h2{margin:0}
+.pin-in{text-align:center;font-size:24px;letter-spacing:.5em;margin:0}
+.pin-err{color:#a14a4a;font-size:13px}
+.admin-bar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.admin{display:flex;flex-direction:column;gap:16px}
+.admin h3{font-size:15px;font-weight:500;margin:0 0 8px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-soft)}
+.field input,.field select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;font-size:15px;color:var(--ink);min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grow{display:grid;grid-template-columns:1fr 92px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.grow .full{grid-column:1/-1}
+.grow .catin{background:#fffaf0;font-size:13px}
+.grow .row3{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+.grow .row3 input{flex:1;min-width:0}
+.grow input,.grow select{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;font-size:14px;min-width:0}
+.grow .x{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;color:#a14a4a}
+.grow .err{grid-column:1/-1;font-size:12px;color:#a14a4a}
+.glist{display:flex;flex-direction:column;gap:8px}
+.issues{font-size:13px;line-height:1.6;border-radius:10px;padding:10px 12px;background:#fff7e6;border:1px solid #f0d9a6}
+.issues.ok{background:#eef7ec;border-color:#cfe5c8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:13px;color:var(--ink-soft)}
+.qrbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.qrbox canvas{background:#fff;padding:8px;border:1px solid var(--line);border-radius:8px;width:150px;height:150px}
+.qrbox .qside{flex:1;min-width:180px;display:flex;flex-direction:column;gap:8px}
+textarea.json{width:100%;box-sizing:border-box;height:120px;font-family:ui-monospace,monospace;font-size:11px;border:1px solid var(--line);border-radius:8px}
